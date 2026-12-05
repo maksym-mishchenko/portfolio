@@ -22,33 +22,41 @@ jobs:
         id: changed
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "files=" >> "$GITHUB_OUTPUT"
+            echo "has_files=false" >> "$GITHUB_OUTPUT"
             echo "Manual validation run — no content will be published"
             exit 0
           fi
-          # Only include files that still exist (skip deletions)
-          FILES=$(git diff --name-only HEAD~1 HEAD -- 'content/blog/*.mdx' \
-            | while read -r f; do [ -f "$f" ] && echo "$f"; done \
-            | tr '\n' ' ')
-          echo "files=$FILES" >> "$GITHUB_OUTPUT"
-          echo "Changed MDX files: $FILES"
+          COUNT=0
+          while IFS= read -r -d '' f; do
+            if [ -f "$f" ]; then
+              COUNT=$((COUNT + 1))
+              printf 'Changed MDX file: %s\n' "$f"
+            fi
+          done < <(git diff --name-only -z HEAD~1 HEAD -- 'content/blog/*.mdx')
+          if [ "$COUNT" -gt 0 ]; then
+            echo "has_files=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_files=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Publish to devlog-publisher
-        if: steps.changed.outputs.files != ''
+        if: steps.changed.outputs.has_files == 'true'
         env:
           DEVLOG_AGENT_PASSWORD: ${{ secrets.DEVLOG_AGENT_PASSWORD }}
           DEVLOG_URL: https://devlog-publisher.vercel.app
         run: |
-          for FILE in ${{ steps.changed.outputs.files }}; do
-            echo "Publishing $FILE..."
-            SLUG=$(basename "$FILE" .mdx)
-            MDX_CONTENT=$(cat "$FILE")
+          while IFS= read -r -d '' FILE; do
+            [ -f "$FILE" ] || continue
+            printf 'Publishing %s...\n' "$FILE"
+            SLUG=$(basename -- "$FILE" .mdx)
+            MDX_CONTENT=$(cat -- "$FILE")
 
             # Authenticate — get session cookie
+            AUTH_PAYLOAD=$(jq -n --arg password "$DEVLOG_AGENT_PASSWORD" '{password: $password}')
             AUTH_RESPONSE=$(curl -sc /tmp/dlp_cookies.txt -X POST \
               "$DEVLOG_URL/api/auth/agent" \
               -H "Content-Type: application/json" \
-              -d "{\"password\":\"$DEVLOG_AGENT_PASSWORD\"}" \
+              -d "$AUTH_PAYLOAD" \
               -w "\n%{http_code}" -s)
             AUTH_CODE=$(echo "$AUTH_RESPONSE" | tail -1)
             if [ "$AUTH_CODE" != "200" ]; then
@@ -77,4 +85,4 @@ jobs:
               exit 1
             fi
             echo "Published $SLUG"
-          done
+          done < <(git diff --name-only -z HEAD~1 HEAD -- 'content/blog/*.mdx')

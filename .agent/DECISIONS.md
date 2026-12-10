@@ -10,6 +10,11 @@
 **Rejected:** <alternatives and why not> (optional)
 
 -->
+## [2026-12-10] Scope SRI exception to Google-key scan  #build
+**What:** Skip only well-formed `package-lock.json` SHA-512 integrity lines for the Google API key pattern; keep all other secret patterns active on those lines.
+**Why:** An npm digest matched the key heuristic and failed the dependency PR's security check.
+**Rejected:** Ignoring all lockfile lines or all secret patterns on integrity values, which would reduce scan coverage unnecessarily.
+
 ## [2026-06-19] Generated blog bundle for Cloudflare Workers  #infra
 **What:** Added a generated `src/lib/blog.generated.ts` bundle from `content/blog/*.mdx` and made the blog loader fall back to it when runtime filesystem content is unavailable.
 **Why:** Cloudflare Workers can render the blog index without access to the repository `content/blog` directory; the fallback preserves URL-live posts, RSS, sitemap, and static params.

@@ -43,7 +43,7 @@
     "tailwindcss": "^4.3.0",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12",
-    "wrangler": "^4.169.0"
+    "wrangler": "^4.172.1"
   },
   "overrides": {
     "postcss": "8.5.15"

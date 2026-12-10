@@ -113,8 +113,26 @@ jobs:
             'AIza[0-9A-Za-z_-]{35}'
           )
 
+          # npm SRI digests are public hashes and can coincidentally resemble Google API keys.
+          google_added_lines="$(git diff --unified=0 "$base" "$head" -- . \
+            | LC_ALL=C awk '
+                /^diff --git / {
+                  package_lock = ($0 == "diff --git a/package-lock.json b/package-lock.json")
+                  next
+                }
+                /^\+\+\+/ { next }
+                /^\+/ {
+                  if (package_lock && $0 ~ /^[+][[:space:]]*"integrity":[[:space:]]*"sha512-[A-Za-z0-9+\/]{85}[AQgw]==",?[[:space:]]*$/) next
+                  print
+                }' || true)"
+
           for pattern in "${patterns[@]}"; do
-            if printf '%s\n' "$added_lines" | grep -Eiq -- "$pattern"; then
+            lines_to_scan="$added_lines"
+            if [ "$pattern" = 'AIza[0-9A-Za-z_-]{35}' ]; then
+              lines_to_scan="$google_added_lines"
+            fi
+
+            if printf '%s\n' "$lines_to_scan" | grep -Eiq -- "$pattern"; then
               echo "::error::Potential high-confidence secret pattern found in added lines."
               exit 1
             fi

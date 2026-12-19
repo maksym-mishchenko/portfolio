@@ -1,4 +1,5 @@
 import { getAllPosts } from "@/lib/blog";
+import { blogPostPath } from "@/lib/blog-urls";
 
 export function GET() {
   const posts = getAllPosts();
@@ -8,8 +9,8 @@ export function GET() {
     .map(
       (post) => `    <item>
       <title>${escapeXml(post.title)}</title>
-      <link>${siteUrl}/blog/${post.slug}</link>
-      <guid isPermaLink="true">${siteUrl}/blog/${post.slug}</guid>
+      <link>${siteUrl}${escapeXml(blogPostPath(post.slug))}</link>
+      <guid isPermaLink="true">${siteUrl}${escapeXml(blogPostPath(post.slug))}</guid>
       <description>${escapeXml(post.description)}</description>
       <pubDate>${new Date(post.date).toUTCString()}</pubDate>
     </item>`

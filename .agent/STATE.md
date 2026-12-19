@@ -1,7 +1,8 @@
 # State — portfolio
-Last updated: 2026-12-10 by copilot-cli (fix PR #76 security scan false positive)
+Last updated: 2026-12-19 by copilot-cli (blog URL handling)
 
 ## Done
+- Encoded blog slug segments in navigation, staging previews and RSS, and pinned publishing and approval requests to the GitHub API without redirects.
 - Fixed the diff secret scan false positive on npm lockfile SHA-512 integrity hashes. [PR #76]
 - Broken case-study links fixed for Cloudflare Workers by routing the flagship case-study pages through concrete static routes, bundling the mcpgate case-study fallback data for Worker runtime, and replacing route-time MDX rendering with a lightweight Markdown renderer for the case-study detail page.
 - Phase 1 complete: /resume print-to-PDF, per-post OG images, JSON-LD Person/BlogPosting,

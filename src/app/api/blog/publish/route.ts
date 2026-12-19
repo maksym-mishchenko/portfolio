@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import matter from "gray-matter";
 import { z } from "zod";
+import { githubBlogFileUrl } from "@/lib/blog-urls";
 
 const PUBLISH_SECRET = process.env.BLOG_PUBLISH_SECRET ?? "";
 
@@ -62,13 +63,13 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "GitHub token not configured" }, { status: 500 });
   }
 
-  const filePath = `content/blog/${slug}.mdx`;
-  const apiUrl = `https://api.github.com/repos/maksym-mishchenko/portfolio/contents/${filePath}`;
+  const apiUrl = githubBlogFileUrl(slug);
 
   // Check if file exists (for updates)
   let existingSha: string | undefined;
   try {
     const existing = await fetch(apiUrl, {
+      redirect: "error",
       headers: { Authorization: `Bearer ${ghToken}`, Accept: "application/vnd.github.v3+json" },
     });
     if (existing.ok) {
@@ -83,6 +84,7 @@ export async function POST(request: NextRequest) {
 
   // Create or update the file
   const res = await fetch(apiUrl, {
+    redirect: "error",
     method: "PUT",
     headers: {
       Authorization: `Bearer ${ghToken}`,

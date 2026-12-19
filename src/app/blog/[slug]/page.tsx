@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getPostBySlug, getAllSlugs, getAllPosts } from "@/lib/blog";
 import type { BlogPostMeta } from "@/lib/blog";
+import { blogPostPath } from "@/lib/blog-urls";
 import { blogPostingSchema, safeJsonLd } from "@/lib/jsonld";
 import { extractSecondLevelHeadings } from "@/lib/mdx-headings";
 import { BlogPostBody } from "@/components/BlogPostBody";
@@ -141,7 +142,7 @@ export default async function BlogPostPage({ params }: Props) {
         <div className="mt-12 pt-8 border-t border-border grid grid-cols-1 sm:grid-cols-2 gap-4">
           {prevPost ? (
             <Link
-              href={`/blog/${prevPost.slug}`}
+              href={blogPostPath(prevPost.slug)}
               className="group flex flex-col gap-1 p-4 rounded-lg border border-border hover:border-accent/50 transition-colors"
             >
               <span className="text-xs text-muted">← Older</span>
@@ -152,7 +153,7 @@ export default async function BlogPostPage({ params }: Props) {
           ) : <div />}
           {nextPost ? (
             <Link
-              href={`/blog/${nextPost.slug}`}
+              href={blogPostPath(nextPost.slug)}
               className="group flex flex-col gap-1 p-4 rounded-lg border border-border hover:border-accent/50 transition-colors text-right sm:text-right"
             >
               <span className="text-xs text-muted">Newer →</span>

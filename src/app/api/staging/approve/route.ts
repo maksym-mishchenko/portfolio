@@ -1,9 +1,9 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
+import { githubBlogFileUrl } from "@/lib/blog-urls";
 
 const STAGING_SECRET = process.env.STAGING_SECRET ?? "";
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN ?? "";
-const REPO = "maksym-mishchenko/portfolio";
 
 const approveRequestSchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/),
@@ -49,11 +49,11 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "GitHub token not configured" }, { status: 500 });
   }
 
-  const filePath = `content/blog/${slug}.mdx`;
-  const apiUrl = `https://api.github.com/repos/${REPO}/contents/${filePath}`;
+  const apiUrl = githubBlogFileUrl(slug);
 
   // Fetch current file
   const existing = await fetch(apiUrl, {
+    redirect: "error",
     headers: {
       Authorization: `Bearer ${GITHUB_TOKEN}`,
       Accept: "application/vnd.github.v3+json",
@@ -77,6 +77,7 @@ export async function POST(request: NextRequest) {
     .replace(/^draft:\s*false\s*\n/m, "");
 
   const res = await fetch(apiUrl, {
+    redirect: "error",
     method: "PUT",
     headers: {
       Authorization: `Bearer ${GITHUB_TOKEN}`,

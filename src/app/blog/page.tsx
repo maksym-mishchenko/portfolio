@@ -3,6 +3,7 @@ import { Rss } from "lucide-react";
 import Link from "next/link";
 import { BlogSearch } from "@/components/BlogSearch";
 import { getAllPosts } from "@/lib/blog";
+import { blogPostPath } from "@/lib/blog-urls";
 
 export const metadata: Metadata = {
   title: "Blog — Maksym Mishchenko",
@@ -38,7 +39,7 @@ export default function BlogPage() {
 
       {featuredPost && (
         <Link
-          href={`/blog/${featuredPost.slug}`}
+          href={blogPostPath(featuredPost.slug)}
           className="mb-8 block rounded-2xl border border-accent/30 bg-surface p-5 transition-colors hover:border-accent/60"
         >
           <p className="font-mono text-xs uppercase tracking-[0.25em] text-accent">Start here</p>

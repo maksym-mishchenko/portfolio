@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { BlogPostMeta } from "@/lib/blog";
+import { blogPostPath } from "@/lib/blog-urls";
 
 interface Props {
   drafts: BlogPostMeta[];
@@ -111,7 +112,7 @@ export default function StagingDashboard({ drafts }: Props) {
               </div>
               <div className="flex flex-col gap-2 flex-shrink-0">
                 <a
-                  href={`/blog/${post.slug}`}
+                  href={blogPostPath(post.slug)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-sm px-4 py-2 rounded-lg border border-[#2a2a3e] text-[#9090b0] hover:text-white hover:border-[#f97316] transition-colors text-center"

@@ -1,4 +1,5 @@
 # State — portfolio
+Last updated: 2026-12-26 by Claude (AGENTS.md no longer points at the deleted `docs` repo: dead memory-protocol links removed)
 Last updated: 2026-12-19 by copilot-cli (blog URL handling)
 
 ## Done

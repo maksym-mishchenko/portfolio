@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { githubBlogFileUrl } from "@/lib/blog-urls";
+import { safeEqual } from "@/lib/safe-equal";
 
 const STAGING_SECRET = process.env.STAGING_SECRET ?? "";
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN ?? "";
@@ -24,7 +25,7 @@ const githubWriteResultSchema = z.object({
 
 function isAuthorized(request: NextRequest): boolean {
   const cookieStore = request.cookies;
-  return !!STAGING_SECRET && cookieStore.get("staging_auth")?.value === STAGING_SECRET;
+  return safeEqual(cookieStore.get("staging_auth")?.value, STAGING_SECRET);
 }
 
 export async function POST(request: NextRequest) {

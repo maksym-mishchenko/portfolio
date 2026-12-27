@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { cookies } from "next/headers";
+import { safeEqual } from "@/lib/safe-equal";
 
 const STAGING_SECRET = process.env.STAGING_SECRET ?? "";
 
@@ -13,7 +14,7 @@ export async function POST(request: NextRequest) {
 
   const { secret } = body as { secret?: string };
 
-  if (!STAGING_SECRET || secret !== STAGING_SECRET) {
+  if (!safeEqual(secret, STAGING_SECRET)) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 

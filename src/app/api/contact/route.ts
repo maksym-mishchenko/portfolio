@@ -9,7 +9,8 @@ const contactSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  // Cloudflare sets this itself; the first X-Forwarded-For entry is chosen by the caller.
+  const ip = req.headers.get("cf-connecting-ip")?.trim() || "unknown";
 
   const { allowed, remaining } = checkRateLimit(ip);
   if (!allowed) {
